@@ -29,13 +29,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: 准备 Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 接受许可并安装 Platform 37
+      - name: 检查 Android SDK（失败也继续，交给 Gradle 自己补）
+        continue-on-error: true
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" || true
+          set -x
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "SDK=$SDK"
+          ls "$SDK/platforms" 2>/dev/null || true
+          SDKMGR="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMGR" ]; then
+            yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+            "$SDKMGR" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null 2>&1 || true
+            ls "$SDK/platforms" 2>/dev/null || true
+          fi
 
       - name: 编译 + 跑单元测试
         run: |
