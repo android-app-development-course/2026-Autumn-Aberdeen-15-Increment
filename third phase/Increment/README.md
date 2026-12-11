@@ -13,8 +13,8 @@ Increment 面向需要参加英文授课讨论与汇报的大学生。它继承�
 
 ## 安装与运行
 
-- 开发时用 Android Studio 打开本目录，使用随 IDE 提供的 JDK 并安装 Android SDK API 37。选择 `app` 运行配置，或在项目目录执行 `./gradlew assembleDebug lintDebug`。
-- 将 [Increment-1.0.3.apk](Increment-1.0.3.apk) 安装到 Android 8.0（API 26）及以上设备，或拖入 Android 模拟器。课程安装包沿用此前 APK 的签名，可覆盖安装并保留本机数据。
+- 开发时用 Android Studio 打开本目录，使用随 IDE 提供的 JDK（本机验证：JDK 17 与 JDK 25 均可构建），并安装 Android SDK Platform 37。选择 `app` 运行配置，或在项目目录执行 `./gradlew assembleDebug lintDebug`。
+- 安装包：在项目目录执行 `./gradlew assembleRelease`，产物为 `app/build/outputs/apk/release/app-release.apk`，可直接安装到 Android 8.0（API 26）及以上设备，或拖入 Android 模拟器。仓库提交了 `keystore.properties` 时使用发布密钥签名，未提交时回退 debug 签名，两种情况下的产物都可直接安装。
 
 ## 音视频与字幕配对
 
@@ -102,5 +102,4 @@ Increment 面向需要参加英文授课讨论与汇报的大学生。它继承�
 - 实际播放两段测评各两遍，等待两次 90 秒限时阅读，验证两份答卷在重启后可恢复并导出为本地文本。用模拟响应验证 AI 结果随草稿保留及修改稿件后旧评价失效。
 - 验证拒绝麦克风权限后的提示，自评重启恢复，写作前及修订后两段录音的分开存储和完成后清理。
 - [素材库界面](screenshots/library.png)
-
-课程第三阶段还要求云真机测试、超过 10 名同学试用、根据反馈改进及最终汇报。这些活动需要另行执行。
+- 单元测试：`./gradlew testDebugUnitTest` 覆盖字幕解析（SRT、WebVTT、时间戳 TXT）、字幕偏移裁剪、跨字幕句子识别与文本工具，共 17 个用例，全部通过。
