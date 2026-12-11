@@ -6,3 +6,5 @@ local.properties
 *.iml
 .DS_Store
 *.apk
+# 放行 gradle wrapper：仓库根目录的 .gitignore 里有 *.jar，会把它一起忽略
+!gradle/wrapper/gradle-wrapper.jar
