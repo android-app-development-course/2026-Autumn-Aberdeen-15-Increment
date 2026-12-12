@@ -372,6 +372,7 @@ private fun Today(
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     Text("把听懂的英语\n用起来", style = MaterialTheme.typography.displaySmall)
     Supporting("听懂一段材料，主动用出一个表达。")
+    OnboardingCard()
     if (current != null) {
         Panel(color = MaterialTheme.colorScheme.secondaryContainer) {
             Text("继续练习", style = MaterialTheme.typography.titleMedium)

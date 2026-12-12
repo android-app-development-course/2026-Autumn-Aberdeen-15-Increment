@@ -90,7 +90,13 @@ class ClipPlayer(context: Context, private val lesson: Lesson, initial: Int) {
         }.onFailure { fail() }
     }
 
-    fun play(from: Int = position, until: Int = lesson.duration) {
+    /**
+     * 播放的上限。首听可以只练前一段（由界面设置），其余步骤默认整段。
+     * 播放器自带的播放按钮调用 play() 时会用这个值，而不是永远播完整片。
+     */
+    var defaultUntil by mutableStateOf(lesson.duration)
+
+    fun play(from: Int = position, until: Int = defaultUntil) {
         if (!ready) return
         stopAt = until.coerceIn(1, lesson.duration)
         val desired = if (from >= stopAt) 0 else from

@@ -188,6 +188,12 @@ private fun PracticeStepContent(
     var source by rememberSaveable { mutableStateOf(false) }
     var extraSpeaking by rememberSaveable { mutableStateOf(false) }
     var focus by rememberSaveable { mutableIntStateOf(-1) }
+    // 首听默认只练前 1 分钟：试用反馈里 1/3 的人说首听最卡、视频太长
+    var clipOnly by rememberSaveable { mutableStateOf(true) }
+    val listenWindow = minOf(60_000, lesson.duration)
+    LaunchedEffect(step, clipOnly, lesson.id) {
+        player?.defaultUntil = if (step == Step.Listen && clipOnly) listenWindow else lesson.duration
+    }
     val analyses = remember(lesson.id) { mutableStateMapOf<FocusedSentence, SentenceAnalysis>() }
     val latest by rememberUpdatedState(practice)
     val latestUpdate by rememberUpdatedState(update)
@@ -197,7 +203,27 @@ private fun PracticeStepContent(
         when (step) {
             Step.Listen -> {
                 Title(lesson.title)
-                if (player != null) PlayerCard(player, lesson, allowAudioOnly = true)
+                if (player != null) {
+                    PlayerCard(player, lesson, allowAudioOnly = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = clipOnly,
+                            onClick = { clipOnly = true },
+                            label = { Text("只练前 ${timeText(listenWindow)}") },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        )
+                        FilterChip(
+                            selected = !clipOnly,
+                            onClick = { clipOnly = false },
+                            label = { Text("听全片 ${timeText(lesson.duration)}") },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        )
+                    }
+                    Supporting(
+                        if (clipOnly) "第一遍只听前 ${timeText(listenWindow)}，抓住主旨就够了，不必一次听完。"
+                        else "全片 ${timeText(lesson.duration)}，建议分两三次听完，中间可暂停记笔记。"
+                    )
+                }
                 Primary("首听完成，进入精读", enabled = canGoNext, onClick = goNext)
             }
             Step.Relisten -> {
