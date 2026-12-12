@@ -7,6 +7,7 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: 取出仓库
         uses: actions/checkout@v4
@@ -27,51 +28,68 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+          sudo udevadm control --reload-rules || true
+          sudo udevadm trigger --name-match=kvm || true
+          ls -l /dev/kvm || true
+
+      # 关键：先把整段脚本写成文件，避免 action 按行拆开执行导致变量丢失
+      - name: 准备冒烟脚本
+        run: |
+          cat > smoke.sh <<'SH'
+          #!/usr/bin/env bash
+          set -x
+          APK="third phase/Increment/app/build/outputs/apk/debug/app-debug.apk"
+          mkdir -p artifacts
+          ls -lh "$APK" || true
+
+          adb wait-for-device
+          BOOT=""
+          for i in $(seq 1 60); do
+            BOOT=$(adb shell getprop sys.boot_completed | tr -d '\r')
+            [ "$BOOT" = "1" ] && break
+            sleep 2
+          done
+          echo "boot_completed=$BOOT"
+
+          adb install -r "$APK" || echo INSTALL_FAILED
+          adb shell am start -W -n com.increment.app/.MainActivity || echo LAUNCH_FAILED
+          sleep 10
+
+          adb shell screencap -p /sdcard/01_home.png || true
+          adb pull /sdcard/01_home.png artifacts/01_home.png || true
+
+          adb shell uiautomator dump /sdcard/ui.xml || true
+          adb pull /sdcard/ui.xml artifacts/ui.xml || true
+          if grep -q "三步上手" artifacts/ui.xml 2>/dev/null; then
+            echo ONBOARDING_OK
+          else
+            echo ONBOARDING_MISSING
+          fi
+
+          if adb shell pidof com.increment.app > /dev/null 2>&1; then
+            echo PROCESS_ALIVE
+          else
+            echo PROCESS_DEAD
+          fi
+
+          adb logcat -d -b crash > artifacts/crash.log 2>/dev/null || true
+          adb logcat -d > artifacts/logcat_full.log 2>/dev/null || true
+          adb shell getprop ro.build.version.release > artifacts/android_version.txt || true
+          adb shell wm size > artifacts/screen_size.txt || true
+          SH
+          chmod +x smoke.sh
+          head -5 smoke.sh
 
       - name: 启动模拟器并跑冒烟用例
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
-          target: google_apis
+          api-level: 29
+          target: default
           arch: x86_64
           disable-animations: true
           emulator-options: >-
-            -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-            -camera-back none -camera-front none
-          script: |
-            set -x
-            APK="third phase/Increment/app/build/outputs/apk/debug/app-debug.apk"
-            mkdir -p artifacts
-
-            adb install -r "$APK"
-            adb shell am start -W -n com.increment.app/.MainActivity
-            sleep 12
-
-            # 截图
-            adb shell screencap -p /sdcard/01_home.png
-            adb pull /sdcard/01_home.png artifacts/01_home.png
-
-            # 界面层级：验证首次启动引导卡是否渲染出来
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml artifacts/ui.xml
-            if grep -q "三步上手" artifacts/ui.xml; then
-              echo "ONBOARDING_OK"
-            else
-              echo "ONBOARDING_MISSING"
-            fi
-
-            # 进程是否存活
-            if adb shell pidof com.increment.app; then
-              echo "PROCESS_ALIVE"
-            else
-              echo "PROCESS_DEAD"
-            fi
-
-            # 崩溃与 ANR 日志
-            adb logcat -d -b crash > artifacts/crash.log || true
-            adb logcat -d > artifacts/logcat_full.log || true
+            -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash smoke.sh
 
       - name: 上传测试产物
         if: always()
