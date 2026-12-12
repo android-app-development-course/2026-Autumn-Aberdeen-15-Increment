@@ -25,3 +25,21 @@ git clone https://github.com/android-app-development-course/2026-Autumn-Aberdeen
 cd "2026-Autumn-Aberdeen-15-Increment/third phase/Increment"
 ./gradlew assembleDebug        # 产物：app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest    # 17 个单元测试（字幕解析、时间轴裁剪、句子识别）
+```
+
+环境要求：Android Studio（自带 JDK）或 JDK 17+，Android SDK Platform 37。
+
+### 第三阶段的两处迭代（来自 15 位同学的反馈）
+
+| 反馈 | 改动 | 复测 |
+| --- | --- | --- |
+| 首页不知道从哪开始（3.33/5） | 新增首次启动三步引导卡（`Onboarding.kt`） | 4.67/5 |
+| 「首听」太长，5/15 人选为最卡 | 首听默认只练 60 秒，可切「听全片」 | 0/3 人觉得卡 |
+
+详见 [`third phase/feedback/改进效果.md`](third%20phase/feedback/改进效果.md)。
+
+## 链接 / Links
+
+- 第一阶段网站：https://bg7ldb.top/increment-p1
+- 第二阶段网站：https://bg7ldb.top/increment-p2
+- 第三阶段安装包：[Releases](https://github.com/android-app-development-course/2026-Autumn-Aberdeen-15-Increment/releases)
