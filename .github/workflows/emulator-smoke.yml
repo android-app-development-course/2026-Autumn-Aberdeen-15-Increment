@@ -1,0 +1,82 @@
+name: Emulator Smoke Test
+
+# 在 GitHub 托管的安卓模拟器上做冒烟测试：安装 → 启动 → 截图 → 校验界面元素 → 抓崩溃日志
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 编译 debug 包
+        working-directory: 'third phase/Increment'
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: 开启 KVM 加速
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: 启动模拟器并跑冒烟用例
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+            -camera-back none -camera-front none
+          script: |
+            set -x
+            APK="third phase/Increment/app/build/outputs/apk/debug/app-debug.apk"
+            mkdir -p artifacts
+
+            adb install -r "$APK"
+            adb shell am start -W -n com.increment.app/.MainActivity
+            sleep 12
+
+            # 截图
+            adb shell screencap -p /sdcard/01_home.png
+            adb pull /sdcard/01_home.png artifacts/01_home.png
+
+            # 界面层级：验证首次启动引导卡是否渲染出来
+            adb shell uiautomator dump /sdcard/ui.xml
+            adb pull /sdcard/ui.xml artifacts/ui.xml
+            if grep -q "三步上手" artifacts/ui.xml; then
+              echo "ONBOARDING_OK"
+            else
+              echo "ONBOARDING_MISSING"
+            fi
+
+            # 进程是否存活
+            if adb shell pidof com.increment.app; then
+              echo "PROCESS_ALIVE"
+            else
+              echo "PROCESS_DEAD"
+            fi
+
+            # 崩溃与 ANR 日志
+            adb logcat -d -b crash > artifacts/crash.log || true
+            adb logcat -d > artifacts/logcat_full.log || true
+
+      - name: 上传测试产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-artifacts
+          path: artifacts/
+          if-no-files-found: warn
