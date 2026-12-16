@@ -15,10 +15,18 @@ Increment is an English learning app project for university students preparing f
 - **应用代码**：[`third phase/Increment/`](third%20phase/Increment) —— Kotlin + Jetpack Compose + Material 3
 - **功能说明**：[`third phase/Increment/README.md`](third%20phase/Increment/README.md)（页面实现、练习流程、AI 用法、设计依据）
 - **安装包**：[Releases · v1.0.3](https://github.com/android-app-development-course/2026-Autumn-Aberdeen-15-Increment/releases/tag/v1.0.3)（`app-release.apk`，Android 8.0+）
+- **演示视频**：[Releases · v1.0.3-video](https://github.com/android-app-development-course/2026-Autumn-Aberdeen-15-Increment/releases/tag/v1.0.3-video)（5 分 59 秒）
 - **自动构建**：[Actions · Build APK](https://github.com/android-app-development-course/2026-Autumn-Aberdeen-15-Increment/actions/workflows/build-apk.yml) —— 每次推送自动编译并跑单元测试
 - **测试报告**：[`third phase/testing/`](third%20phase/testing) —— 单元测试 17/17、托管模拟器冒烟、真机 3 台、云平台尝试记录
 - **用户测试与迭代**：[`third phase/feedback/`](third%20phase/feedback) —— 15 份问卷、5 条反馈→改动映射、3 人复测结果
 - **团队分工**：[`third phase/团队分工.md`](third%20phase/%E5%9B%A2%E9%98%9F%E5%88%86%E5%B7%A5.md) —— 阶段分工与协作机制
+
+## 项目文档 / Project documents
+
+- **Software Design Document (English)**：[`docs/Software-Design-Document.pdf`](docs/Software-Design-Document.pdf) · [`.docx`](docs/Software-Design-Document.docx)
+- **App Business Plan (English)**：[`first phase/Increment App Business Plan.md`](first%20phase/Increment%20App%20Business%20Plan.md)
+- **Pitch Deck**：[`first phase/Web Pitch Deck/`](first%20phase/Web%20Pitch%20Deck)（EN / CN）
+- **全部文档索引**：[`docs/README.md`](docs/README.md)
 
 ### 快速开始
 
